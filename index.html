@@ -9,19 +9,29 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
-body{display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif;color:#e8ebef}
-#scr{display:block;width:100vw;height:100vh;height:100dvh;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-#turn{display:none}
-@media (orientation:portrait){#scr{height:auto;max-height:70vh}body{flex-direction:column;gap:18px}#turn{display:block;text-align:center;color:#8a94a1;font-size:15px;padding:0 24px}}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;font-family:Inter,system-ui,sans-serif;color:#e8ebef}
+#wrap{position:fixed;left:0;top:0;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;box-sizing:border-box;
+ padding:max(4px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#scr{display:block;flex:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#turn{display:none;position:fixed;left:0;right:0;bottom:24px;text-align:center;color:#8a94a1;font-size:15px;padding:0 24px}
+@media (orientation:portrait){#turn{display:block}}
 input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
-<svg id="scr" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Motorrad-Display"><rect width="800" height="480" fill="#0a0c0f"/><text x="400" y="232" fill="#ffb43a" font-size="34" font-weight="500" text-anchor="middle" font-family="sans-serif">VULCAN</text><text x="400" y="270" fill="#8a94a1" font-size="18" text-anchor="middle" font-family="sans-serif">lädt Berliner Karte …</text></svg>
+<div id="wrap"><svg id="scr" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Motorrad-Display"><rect width="800" height="480" fill="#0a0c0f"/><text x="400" y="232" fill="#ffb43a" font-size="34" font-weight="500" text-anchor="middle" font-family="sans-serif">VULCAN</text><text x="400" y="270" fill="#8a94a1" font-size="18" text-anchor="middle" font-family="sans-serif">lädt Berliner Karte …</text></svg></div>
 <p id="turn">Für die Halterung das Handy quer drehen.</p>
 <input id="gpx" type="file" accept=".gpx,application/gpx+xml" multiple>
 <input id="bk" type="file" accept=".json,application/json">
+<script>
+// Display immer vollständig in den sichtbaren Bereich einpassen (ohne Abschneiden durch Leisten, Kamera-Loch oder runde Ecken)
+(function(){const W=document.getElementById('wrap'),S=document.getElementById('scr');
+ function fit(){const vv=window.visualViewport,w=vv?vv.width:innerWidth,h=vv?vv.height:innerHeight;W.style.width=w+'px';W.style.height=h+'px';
+  const cs=getComputedStyle(W),aw=w-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=h-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),s=Math.max(0.1,Math.min(aw/800,ah/480));
+  S.style.width=Math.floor(800*s)+'px';S.style.height=Math.floor(480*s)+'px'}
+ fit();addEventListener('resize',fit);window.visualViewport&&visualViewport.addEventListener('resize',fit);
+ document.addEventListener('fullscreenchange',()=>{fit();setTimeout(fit,250);setTimeout(fit,700)});addEventListener('orientationchange',()=>setTimeout(fit,300))})();
+</script>
 <script src="app.js"></script>
 <script>
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

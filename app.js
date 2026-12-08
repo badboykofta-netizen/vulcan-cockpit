@@ -506,7 +506,7 @@ function render(){dirty=false;const pg={home:pageHome,drive:pageDrive,fahrten:pa
  }
 
 // ---------- Eingabe: Tippen, Listen ziehen, Karte ziehen/zoomen ----------
-const vb=e=>{const r=scr.getBoundingClientRect();return[(e.clientX-r.left)/r.width*800,(e.clientY-r.top)/r.height*480]};
+const vb=e=>{const r=scr.getBoundingClientRect(),s=Math.min(r.width/800,r.height/480),ox=r.left+(r.width-800*s)/2,oy=r.top+(r.height-480*s)/2;return[(e.clientX-ox)/s,(e.clientY-oy)/s]};
 const listPage=()=>['fahrten','ampeln','lrides'].includes(st.page)?st.page:null;
 let drag=null,dragged=false,vel=0,downAct=null;
 const MG={pts:new Map(),base:null,moved:false,lastTap:0,tf:null};

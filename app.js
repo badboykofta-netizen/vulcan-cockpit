@@ -53,7 +53,7 @@ function pageHome(){
  const vm=st.drive&&st.v>0;let s=`<rect width="800" height="480" fill="url(#bg)"/><rect x="0" y="52" width="800" height="1.5" fill="url(#chrome)" opacity="0.5"/>`;
  s+=T(18,36,'VULCAN','fill="#ffb43a" font-size="26" font-weight="500"')+T(400,36,new Date().toTimeString().slice(0,5),'fill="#fff" font-size="28" font-weight="500" text-anchor="middle"');
  const F=SENS.fix,gcol=SENS.gps=='fix'?(F&&F.acc<15?'#3ee08f':'#ffb43a'):SENS.gps=='aus'?'#5a626d':'#ff4d5e';
- s+=(REC.on?`<circle cx="560" cy="27" r="7" fill="#ff4d5e"/>`+T(572,35,'REC','fill="#ff8a8f" font-size="22"'):'')+`<path d="M640 18 L650 38 L660 18 Z" fill="none" stroke="${gcol}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="650" cy="22" r="3" fill="${gcol}"/>`+batt(682,19,isFinite(SENS.batt)&&SENS.batt<0.2?'#ff4d5e':'#3ee08f')+T(784,35,isFinite(SENS.batt)?Math.round(SENS.batt*100)+'%':'–','fill="#fff" font-size="24" text-anchor="end"');
+ s+=(REC.on?`<circle cx="508" cy="27" r="7" fill="#ff4d5e"/>`+T(520,35,'REC','fill="#ff8a8f" font-size="22"'):'')+`<path d="M640 18 L650 38 L660 18 Z" fill="none" stroke="${gcol}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="650" cy="22" r="3" fill="${gcol}"/>`+(isApp()?'':`<g data-a="full2" style="cursor:pointer"><rect x="584" y="8" width="44" height="38" rx="10" fill="#1a1e24" stroke="#fff" stroke-opacity="0.2"/><path d="${document.fullscreenElement?'M597 18 V24 H591 M615 18 V24 H621 M597 36 V30 H591 M615 36 V30 H621':'M592 22 V16 H598 M614 16 H620 V22 M620 32 V38 H614 M598 38 H592 V32'}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>`+(INST?`<g data-a="install" style="cursor:pointer"><rect x="150" y="8" width="150" height="38" rx="19" fill="#ffb43a"/>${T(225,34,'Installieren','fill="#0a0c0f" font-size="19" font-weight="500" text-anchor="middle"')}</g>`:''))+batt(682,19,isFinite(SENS.batt)&&SENS.batt<0.2?'#ff4d5e':'#3ee08f')+T(784,35,isFinite(SENS.batt)?Math.round(SENS.batt*100)+'%':'–','fill="#fff" font-size="24" text-anchor="end"');
  const VR=RIDES.filter(VIS),R0=VR[0];
  if(!R0)s+=card(16,66,376,338,'go:fahrten')+`<g pointer-events="none">${T(36,100,'Fahrten','fill="#fff" font-size="26" font-weight="500"')}${T(204,230,'Noch keine Fahrt','fill="#fff" font-size="24" text-anchor="middle"')}${T(204,262,'Losfahren – die App','fill="#8a94a1" font-size="19" text-anchor="middle"')}${T(204,286,'zeichnet automatisch auf','fill="#8a94a1" font-size="19" text-anchor="middle"')}</g>`;
  else{const M0=mapBox(TPL[R0.ti],32,114,344,96);
@@ -566,8 +566,9 @@ function act(da,e){const [a,b,c]=da.split(':');const moving=(st.live&&st.live.pl
  else if(a=='cover'){if(st.cover){st.cover=false;if(st.ign){st.ign=false;st.light=false;toast('Kappe zu – Zündung aus')}}else{st.cover=true;st.coverT=5}}
  else if(a=='lever'){if(!st.cover){toast('Erst die Kappe öffnen');need();return}if(!st.ign&&st.live&&st.rpm>900){toast('Motor läuft – Schlüssel übernimmt');need();return}st.ign=!st.ign;st.ignT=600;st.coverT=st.ign?Infinity:5;if(!st.ign)st.light=false}
  else if(a=='bright'){const x=vb(e)[0];st.bright=Math.round(Math.max(20,Math.min(100,20+(x-36)/336*80)))}
- else if(a=='senson'){startSensors();fullOn()}
- else if(a=='full2')fullOn();
+ else if(a=='senson'){startSensors();fullEnter()}
+ else if(a=='full2'){if(document.fullscreenElement){SET.noFull=true;saveSet()}else{SET.noFull=false;saveSet()}fullOn()}
+ else if(a=='install'){if(INST){INST.prompt();INST.userChoice.then(()=>{INST=null;need()}).catch(()=>{})}else toast('Chrome-Menü ⋮ › „Zum Startbildschirm hinzufügen“')}
  else if(a=='demo'){SET.demo=!SET.demo;saveSet();rebuildLearning();st.lightNo=1;toast(SET.demo?'Demo-Fahrten werden angezeigt':'Nur echte Fahrten')}
  else if(a=='cal2')startCalib();
  else if(a=='flip'){SET.flip=!SET.flip;saveSet()}
@@ -682,6 +683,13 @@ function startSensors(){if(SENS.test)return;
 // ---------- Bildschirm an, Vollbild, Akku ----------
 let WL=null;async function wakeOn(){try{if('wakeLock' in navigator&&!WL&&document.visibilityState=='visible'){WL=await navigator.wakeLock.request('screen');SENS.wake=true;WL.addEventListener('release',()=>{WL=null;SENS.wake=false;need()})}}catch(_){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&(GEO!=null||SENS.test))wakeOn()});
+const isApp=()=>{try{return matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches}catch(_){return false}};
+let INST=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST=e;need()});
+window.addEventListener('appinstalled',()=>{INST=null;toast('Installiert – ab jetzt über das Vulcan-Icon starten');need()});
+document.addEventListener('fullscreenchange',()=>{need()});
+async function fullEnter(){if(document.fullscreenElement||isApp())return;try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}}
+// erster Tipp holt das Vollbild (Browser erlauben es nur nach einer Berührung)
+scr.addEventListener('pointerdown',()=>{if(!SET.noFull)fullEnter()},{capture:true});
 async function fullOn(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});else{await document.exitFullscreen();return}}catch(_){}try{await screen.orientation.lock('landscape')}catch(_){}}
 try{navigator.getBattery&&navigator.getBattery().then(b=>{const u=()=>{SENS.batt=b.level;SENS.charging=b.charging;need()};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u)})}catch(_){}
 // ---------- Speicher (IndexedDB) ----------

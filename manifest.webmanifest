@@ -1,12 +1,13 @@
 {
+ "id": "/vulcan-cockpit/",
  "name": "Vulcan Cockpit",
  "short_name": "Vulcan",
  "description": "Bordcomputer-App für die Kawasaki EN 500: GPS, Schräglage, Fahrtenbuch und Ampel-Lernen in Berlin.",
  "lang": "de",
- "start_url": "./",
+ "start_url": "./index.html",
  "scope": "./",
- "display": "fullscreen",
- "orientation": "landscape",
+ "display": "standalone",
+ "display_override": ["fullscreen", "standalone"],
  "background_color": "#07080a",
  "theme_color": "#07080a",
  "icons": [

@@ -19,6 +19,10 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events
 </style>
 </head>
 <body>
+<script>
+// Fehler beim Start sichtbar machen statt schwarzem Bild
+addEventListener('error',e=>{const s=document.getElementById('scr');if(s&&!window.__vb)s.innerHTML='<rect width="800" height="480" fill="#0a0c0f"/><text x="400" y="230" fill="#ff8a8f" font-size="20" text-anchor="middle" font-family="sans-serif">Startfehler: '+String(e.message||e).replace(/[<&]/g,'')+'</text><text x="400" y="262" fill="#8a94a1" font-size="16" text-anchor="middle" font-family="sans-serif">Bitte Screenshot an Claude schicken</text>'});
+</script>
 <div id="wrap"><svg id="scr" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Motorrad-Display"><rect width="800" height="480" fill="#0a0c0f"/><text x="400" y="232" fill="#ffb43a" font-size="34" font-weight="500" text-anchor="middle" font-family="sans-serif">VULCAN</text><text x="400" y="270" fill="#8a94a1" font-size="18" text-anchor="middle" font-family="sans-serif">lädt Berliner Karte …</text></svg></div>
 <p id="turn">Für die Halterung das Handy quer drehen.</p>
 <input id="gpx" type="file" accept=".gpx,application/gpx+xml" multiple>
